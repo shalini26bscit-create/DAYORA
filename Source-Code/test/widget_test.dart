@@ -12,6 +12,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Start Calculating'), findsOneWidget);
+
+    await tester.tap(find.text('Start Calculating'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Working Day Calculator'), findsOneWidget);
+    await tester.tap(find.text('Calculate'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Calculation Result'), findsOneWidget);
   });
 
   test('WorkingDaysService excludes weekends properly', () {
