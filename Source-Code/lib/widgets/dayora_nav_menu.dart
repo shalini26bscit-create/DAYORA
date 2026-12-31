@@ -22,22 +22,28 @@ const List<DayoraNavItem> dayoraNavItems = [
     description: 'Overview & quick start',
   ),
   DayoraNavItem(
-    label: 'Calculate',
+    label: 'Working Day Calculator',
     icon: Icons.date_range_outlined,
     selectedIcon: Icons.date_range,
     description: 'Count working days',
   ),
   DayoraNavItem(
-    label: 'History',
-    icon: Icons.history_outlined,
-    selectedIcon: Icons.history,
-    description: 'Saved calculations',
+    label: 'Government Service',
+    icon: Icons.account_balance_outlined,
+    selectedIcon: Icons.account_balance,
+    description: 'Official citizen services',
   ),
   DayoraNavItem(
-    label: 'Guide',
-    icon: Icons.menu_book_outlined,
-    selectedIcon: Icons.menu_book,
-    description: 'Rules & holidays',
+    label: 'About Us',
+    icon: Icons.info_outline,
+    selectedIcon: Icons.info,
+    description: 'About DAYORA portal',
+  ),
+  DayoraNavItem(
+    label: 'Contact Us',
+    icon: Icons.contact_support_outlined,
+    selectedIcon: Icons.contact_support,
+    description: 'Support & helpline',
   ),
 ];
 

@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models/calculation_record.dart';
+import 'screens/about_screen.dart';
 import 'screens/calculator_screen.dart';
+import 'screens/contact_screen.dart';
 import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'screens/government_services_screen.dart';
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/dayora_nav_menu.dart';
@@ -63,8 +64,9 @@ class _DayoraAppState extends State<DayoraApp> {
                   totalCalculations: _history.length,
                 ),
                 CalculatorScreen(onResultCalculated: _addRecord),
-                HistoryScreen(records: _history, onClear: _clearHistory),
-                const GuideScreen(),
+                const GovernmentServicesScreen(),
+                const AboutScreen(),
+                const ContactScreen(),
               ],
             ),
     );
