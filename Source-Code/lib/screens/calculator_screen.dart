@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/calculation_record.dart';
 import '../services/working_days_service.dart';
 import '../utils/date_validator.dart';
+import '../utils/dayora_notifications.dart';
 import '../widgets/date_input_field.dart';
 import '../widgets/result_summary_section.dart';
 
@@ -70,6 +71,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       _errorMessage = null;
       _result = null;
     });
+    DayoraNotifications.showInfo(context, 'Dates and settings have been reset.');
   }
 
   void _calculate() {
@@ -82,6 +84,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         _errorMessage = error;
         _result = null;
       });
+      DayoraNotifications.showError(context, error);
       return;
     }
     final record = WorkingDaysService.calculate(
@@ -97,6 +100,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       _result = record;
     });
     widget.onResultCalculated(record);
+    DayoraNotifications.showSuccess(
+      context,
+      'Calculated ${record.workingDays} working ${record.workingDays == 1 ? 'day' : 'days'} successfully.',
+    );
   }
 
   @override

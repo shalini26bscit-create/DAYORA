@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/calculation_record.dart';
 import '../services/working_days_service.dart';
+import '../utils/dayora_notifications.dart';
 import '../widgets/result_summary_section.dart';
 
 class HistoryScreen extends StatelessWidget {
@@ -67,7 +68,10 @@ class HistoryScreen extends StatelessWidget {
                 ),
                 if (records.isNotEmpty)
                   TextButton.icon(
-                    onPressed: onClear,
+                    onPressed: () {
+                      onClear();
+                      DayoraNotifications.showInfo(context, 'All calculation records cleared.');
+                    },
                     icon: const Icon(Icons.delete_sweep_outlined),
                     label: const Text('Clear All'),
                   ),
@@ -136,7 +140,10 @@ class HistoryScreen extends StatelessWidget {
                               IconButton(
                                 icon: const Icon(Icons.delete_outline),
                                 tooltip: 'Delete record',
-                                onPressed: () => onDeleteRecord(index),
+                                onPressed: () {
+                                  onDeleteRecord(index);
+                                  DayoraNotifications.showInfo(context, 'Calculation record deleted.');
+                                },
                               ),
                             ],
                           ),
