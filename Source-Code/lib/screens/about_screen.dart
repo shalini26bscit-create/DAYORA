@@ -58,6 +58,42 @@ class AboutScreen extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.shield_outlined, color: colors.primary, size: 24),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Security & Privacy',
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    '• DAYORA does not collect unnecessary personal information or store sensitive government documents.',
+                    style: theme.textTheme.bodySmall?.copyWith(height: 1.5),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '• Calculation history is kept only inside your active session on this device.',
+                    style: theme.textTheme.bodySmall?.copyWith(height: 1.5),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '• You have full control to view, delete individual records, or clear all history at any time.',
+                    style: theme.textTheme.bodySmall?.copyWith(height: 1.5),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
