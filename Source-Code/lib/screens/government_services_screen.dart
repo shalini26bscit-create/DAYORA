@@ -1,35 +1,91 @@
 import 'package:material_ui/material_ui.dart';
 
-class GovernmentServicesScreen extends StatelessWidget {
+import '../models/holiday_entry.dart';
+
+class GovernmentServicesScreen extends StatefulWidget {
   const GovernmentServicesScreen({super.key});
+
+  @override
+  State<GovernmentServicesScreen> createState() => _GovernmentServicesScreenState();
+}
+
+class _GovernmentServicesScreenState extends State<GovernmentServicesScreen> {
+  String _selectedRegion = RegionalHolidays.byRegion.keys.first;
+  late List<HolidayEntry> _holidays;
+
+  @override
+  void initState() {
+    super.initState();
+    _holidays = List<HolidayEntry>.from(RegionalHolidays.byRegion[_selectedRegion]!);
+  }
+
+  void _changeRegion(String? region) {
+    if (region == null) return;
+    setState(() {
+      _selectedRegion = region;
+      _holidays = List<HolidayEntry>.from(RegionalHolidays.byRegion[region]!);
+    });
+  }
+
+  Future<void> _showAddHolidayDialog() async {
+    final nameController = TextEditingController();
+    final dateController = TextEditingController();
+    final added = await showDialog<HolidayEntry>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Add Public Holiday'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Holiday Name',
+                  hintText: 'e.g. Regional Festival',
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: dateController,
+                decoration: const InputDecoration(
+                  labelText: 'Date (MM-DD)',
+                  hintText: 'e.g. 04-15',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final name = nameController.text.trim();
+                final date = dateController.text.trim();
+                if (name.isEmpty || !RegExp(r'^\d{2}-\d{2}$').hasMatch(date)) return;
+                Navigator.of(context).pop(HolidayEntry(monthDay: date, name: name));
+              },
+              child: const Text('Add'),
+            ),
+          ],
+        );
+      },
+    );
+    nameController.dispose();
+    dateController.dispose();
+    if (added == null) return;
+    setState(() {
+      _holidays.add(added);
+      _holidays.sort((a, b) => a.monthDay.compareTo(b.monthDay));
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-
-    const services = [
-      (
-        icon: Icons.badge_outlined,
-        title: 'Leave & Attendance Planning',
-        subtitle: 'Compute exact working days for official leave requests and approvals.',
-      ),
-      (
-        icon: Icons.description_outlined,
-        title: 'Application Deadlines',
-        subtitle: 'Verify business-day submission windows for citizen applications and permits.',
-      ),
-      (
-        icon: Icons.gavel_outlined,
-        title: 'Notice & Compliance Periods',
-        subtitle: 'Track statutory response timelines excluding weekends and public holidays.',
-      ),
-      (
-        icon: Icons.event_note_outlined,
-        title: 'Public Holiday Schedule',
-        subtitle: 'Reference recognized national holidays used across government offices.',
-      ),
-    ];
 
     return SafeArea(
       child: ListView(
@@ -41,34 +97,75 @@ class GovernmentServicesScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Official tools and timeline services provided through DAYORA.',
+            'Manage regional public holidays used in DAYORA calculations.',
             style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
-          for (var i = 0; i < services.length; i++) ...[
-            Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(16),
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Select Region',
+                    style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                  child: Icon(services[i].icon, color: colors.primary),
-                ),
-                title: Text(
-                  services[i].title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(services[i].subtitle),
-                ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedRegion,
+                    items: [
+                      for (final region in RegionalHolidays.byRegion.keys)
+                        DropdownMenuItem(value: region, child: Text(region)),
+                    ],
+                    onChanged: _changeRegion,
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.public_outlined),
+                    ),
+                  ),
+                ],
               ),
             ),
-            if (i < services.length - 1) const SizedBox(height: 12),
-          ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Public Holidays (${_holidays.length})',
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: _showAddHolidayDialog,
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Add Holiday'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Card(
+            child: Column(
+              children: [
+                for (var i = 0; i < _holidays.length; i++) ...[
+                  ListTile(
+                    leading: Icon(Icons.event_outlined, color: colors.primary),
+                    title: Text(
+                      _holidays[i].name,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text('Date: ${_holidays[i].monthDay}'),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: 'Remove holiday',
+                      onPressed: () => setState(() => _holidays.removeAt(i)),
+                    ),
+                  ),
+                  if (i < _holidays.length - 1) const Divider(height: 1),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
