@@ -2,16 +2,40 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/calculation_record.dart';
 import '../services/working_days_service.dart';
+import '../widgets/result_summary_section.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({
     super.key,
     required this.records,
+    required this.onDeleteRecord,
     required this.onClear,
   });
 
   final List<CalculationRecord> records;
+  final ValueChanged<int> onDeleteRecord;
   final VoidCallback onClear;
+
+  void _viewDetails(BuildContext context, CalculationRecord record) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        contentPadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+        content: SingleChildScrollView(
+          child: SizedBox(
+            width: 420,
+            child: ResultSummarySection(record: record),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,11 +55,11 @@ class HistoryScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'History',
+                        'Calculation History',
                         style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       Text(
-                        'Recent working days calculations',
+                        'View or delete your previous working day calculations.',
                         style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                       ),
                     ],
@@ -44,8 +68,8 @@ class HistoryScreen extends StatelessWidget {
                 if (records.isNotEmpty)
                   TextButton.icon(
                     onPressed: onClear,
-                    icon: const Icon(Icons.delete_outline),
-                    label: const Text('Clear'),
+                    icon: const Icon(Icons.delete_sweep_outlined),
+                    label: const Text('Clear All'),
                   ),
               ],
             ),
@@ -66,7 +90,7 @@ class HistoryScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Use the Calculate tab to compute working days. Your results will appear here.',
+                            'Use the Working Day Calculator to compute working days. Your records will appear here.',
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                           ),
@@ -82,6 +106,7 @@ class HistoryScreen extends StatelessWidget {
                       final record = records[index];
                       return Card(
                         child: ListTile(
+                          onTap: () => _viewDetails(context, record),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           leading: CircleAvatar(
                             backgroundColor: colors.primaryContainer,
@@ -99,6 +124,21 @@ class HistoryScreen extends StatelessWidget {
                           ),
                           subtitle: Text(
                             'Total: ${record.totalDays} • Weekends: ${record.weekendDays} • Holidays: ${record.holidayDays}',
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.visibility_outlined),
+                                tooltip: 'View details',
+                                onPressed: () => _viewDetails(context, record),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.delete_outline),
+                                tooltip: 'Delete record',
+                                onPressed: () => onDeleteRecord(index),
+                              ),
+                            ],
                           ),
                         ),
                       );
