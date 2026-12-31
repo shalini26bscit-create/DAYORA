@@ -23,6 +23,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   bool _includeStartDate = true;
   bool _excludeWeekends = true;
   bool _excludeHolidays = true;
+  Set<int> _weekendDays = {DateTime.saturday, DateTime.sunday};
   String? _errorMessage;
   CalculationRecord? _result;
 
@@ -64,6 +65,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       _includeStartDate = true;
       _excludeWeekends = true;
       _excludeHolidays = true;
+      _weekendDays = {DateTime.saturday, DateTime.sunday};
       _errorMessage = null;
       _result = null;
     });
@@ -87,6 +89,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       includeStartDate: _includeStartDate,
       excludeWeekends: _excludeWeekends,
       excludeHolidays: _excludeHolidays,
+      customWeekendDays: _weekendDays,
     );
     setState(() {
       _errorMessage = null;
@@ -181,10 +184,44 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 const Divider(height: 1),
                 SwitchListTile(
                   title: const Text('Exclude weekends'),
-                  subtitle: const Text('Skip Saturdays and Sundays'),
+                  subtitle: const Text('Choose which days count as weekends below'),
                   value: _excludeWeekends,
                   onChanged: (value) => setState(() => _excludeWeekends = value),
                 ),
+                if (_excludeWeekends)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        for (final entry in const [
+                          (DateTime.monday, 'Mon'),
+                          (DateTime.tuesday, 'Tue'),
+                          (DateTime.wednesday, 'Wed'),
+                          (DateTime.thursday, 'Thu'),
+                          (DateTime.friday, 'Fri'),
+                          (DateTime.saturday, 'Sat'),
+                          (DateTime.sunday, 'Sun'),
+                        ])
+                          FilterChip(
+                            label: Text(entry.$2),
+                            selected: _weekendDays.contains(entry.$1),
+                            onSelected: (selected) {
+                              setState(() {
+                                final updated = Set<int>.from(_weekendDays);
+                                if (selected) {
+                                  updated.add(entry.$1);
+                                } else {
+                                  updated.remove(entry.$1);
+                                }
+                                _weekendDays = updated;
+                              });
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
                 const Divider(height: 1),
                 SwitchListTile(
                   title: const Text('Exclude public holidays'),
