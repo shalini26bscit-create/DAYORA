@@ -34,6 +34,12 @@ const List<DayoraNavItem> dayoraNavItems = [
     description: 'Compare date ranges',
   ),
   DayoraNavItem(
+    label: 'Calendar',
+    icon: Icons.calendar_month_outlined,
+    selectedIcon: Icons.calendar_month,
+    description: 'Monthly holiday view',
+  ),
+  DayoraNavItem(
     label: 'Government Service',
     icon: Icons.account_balance_outlined,
     selectedIcon: Icons.account_balance,
