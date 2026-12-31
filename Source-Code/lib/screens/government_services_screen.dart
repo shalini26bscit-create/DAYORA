@@ -5,6 +5,7 @@ import '../models/holiday_entry.dart';
 import '../widgets/application_procedure_card.dart';
 import '../widgets/document_checklist_card.dart';
 import '../widgets/eligibility_checklist_card.dart';
+import '../widgets/service_search_bar.dart';
 
 class GovernmentServicesScreen extends StatefulWidget {
   const GovernmentServicesScreen({super.key});
@@ -15,7 +16,15 @@ class GovernmentServicesScreen extends StatefulWidget {
 
 class _GovernmentServicesScreenState extends State<GovernmentServicesScreen> {
   String _selectedRegion = RegionalHolidays.byRegion.keys.first;
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
   late List<HolidayEntry> _holidays;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -181,7 +190,23 @@ class _GovernmentServicesScreenState extends State<GovernmentServicesScreen> {
             style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
-          for (final service in GovernmentServiceDirectory.services) ...[
+          ServiceSearchBar(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _searchQuery = value.trim().toLowerCase()),
+            onClear: () => setState(() {
+              _searchController.clear();
+              _searchQuery = '';
+            }),
+          ),
+          const SizedBox(height: 12),
+          for (final service in GovernmentServiceDirectory.services.where((service) {
+            if (_searchQuery.isEmpty) return true;
+            return service.title.toLowerCase().contains(_searchQuery) ||
+                service.category.toLowerCase().contains(_searchQuery) ||
+                service.description.toLowerCase().contains(_searchQuery) ||
+                service.eligibility.toLowerCase().contains(_searchQuery) ||
+                service.procedure.any((step) => step.toLowerCase().contains(_searchQuery));
+          })) ...[
             Card(
               clipBehavior: Clip.antiAlias,
               child: ExpansionTile(
