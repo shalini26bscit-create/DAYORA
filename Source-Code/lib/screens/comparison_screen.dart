@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/calculation_record.dart';
 import '../services/working_days_service.dart';
+import '../utils/responsive_layout.dart';
 import '../widgets/date_input_field.dart';
 
 class ComparisonScreen extends StatefulWidget {
@@ -72,10 +73,63 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final isMobile = ResponsiveLayout.isMobile(context);
+
+    final rangeACard = Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Range A', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 10),
+            DateInputField(
+              label: 'Start',
+              selectedDate: _startA,
+              icon: Icons.calendar_today_outlined,
+              onTap: () => _pickDate(isRangeA: true, isStart: true),
+            ),
+            const SizedBox(height: 10),
+            DateInputField(
+              label: 'End',
+              selectedDate: _endA,
+              icon: Icons.event_outlined,
+              onTap: () => _pickDate(isRangeA: true, isStart: false),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final rangeBCard = Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Range B', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 10),
+            DateInputField(
+              label: 'Start',
+              selectedDate: _startB,
+              icon: Icons.calendar_today_outlined,
+              onTap: () => _pickDate(isRangeA: false, isStart: true),
+            ),
+            const SizedBox(height: 10),
+            DateInputField(
+              label: 'End',
+              selectedDate: _endB,
+              icon: Icons.event_outlined,
+              onTap: () => _pickDate(isRangeA: false, isStart: false),
+            ),
+          ],
+        ),
+      ),
+    );
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        padding: ResponsiveLayout.pagePadding(context),
         children: [
           Text(
             'Compare Date Ranges',
@@ -87,66 +141,19 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
             style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Range A', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 10),
-                        DateInputField(
-                          label: 'Start',
-                          selectedDate: _startA,
-                          icon: Icons.calendar_today_outlined,
-                          onTap: () => _pickDate(isRangeA: true, isStart: true),
-                        ),
-                        const SizedBox(height: 10),
-                        DateInputField(
-                          label: 'End',
-                          selectedDate: _endA,
-                          icon: Icons.event_outlined,
-                          onTap: () => _pickDate(isRangeA: true, isStart: false),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Range B', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 10),
-                        DateInputField(
-                          label: 'Start',
-                          selectedDate: _startB,
-                          icon: Icons.calendar_today_outlined,
-                          onTap: () => _pickDate(isRangeA: false, isStart: true),
-                        ),
-                        const SizedBox(height: 10),
-                        DateInputField(
-                          label: 'End',
-                          selectedDate: _endB,
-                          icon: Icons.event_outlined,
-                          onTap: () => _pickDate(isRangeA: false, isStart: false),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          if (isMobile) ...[
+            rangeACard,
+            const SizedBox(height: 12),
+            rangeBCard,
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: rangeACard),
+                const SizedBox(width: 12),
+                Expanded(child: rangeBCard),
+              ],
+            ),
           const SizedBox(height: 18),
           FilledButton.icon(
             onPressed: _compare,
