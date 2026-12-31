@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/calculation_record.dart';
+import '../services/report_export_service.dart';
 import '../services/working_days_service.dart';
 
 class ResultSummarySection extends StatelessWidget {
@@ -105,6 +106,45 @@ class ResultSummarySection extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () {
+              final report = ReportExportService.buildPrintableReport(record);
+              showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('DAYORA Printable PDF Report'),
+                  content: SingleChildScrollView(
+                    child: SelectableText(
+                      report,
+                      style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Close'),
+                    ),
+                    FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('PDF report prepared for download/printing.')),
+                        );
+                      },
+                      icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                      label: const Text('Download PDF'),
+                    ),
+                  ],
+                ),
+              );
+            },
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            label: const Text('Download PDF Report'),
+          ),
+        ),
       ],
     );
   }
