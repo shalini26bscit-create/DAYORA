@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/calculation_record.dart';
 import '../services/working_days_service.dart';
+import '../utils/date_validator.dart';
 import '../widgets/date_input_field.dart';
 
 class CalculatorScreen extends StatefulWidget {
@@ -22,6 +23,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   bool _includeStartDate = true;
   bool _excludeWeekends = true;
   bool _excludeHolidays = true;
+  String? _errorMessage;
   CalculationRecord? _result;
 
   Future<void> _pickDate({required bool isStart}) async {
@@ -29,7 +31,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: DateTime(2000),
+      firstDate: isStart ? DateTime(2000) : _startDate,
       lastDate: DateTime(2100),
       helpText: isStart ? 'Select starting date' : 'Select ending date',
     );
@@ -40,6 +42,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       } else {
         _endDate = picked;
       }
+      _errorMessage = DateValidator.validateRange(
+        startDate: _startDate,
+        endDate: _endDate,
+      );
     });
   }
 
@@ -58,11 +64,23 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       _includeStartDate = true;
       _excludeWeekends = true;
       _excludeHolidays = true;
+      _errorMessage = null;
       _result = null;
     });
   }
 
   void _calculate() {
+    final error = DateValidator.validateRange(
+      startDate: _startDate,
+      endDate: _endDate,
+    );
+    if (error != null) {
+      setState(() {
+        _errorMessage = error;
+        _result = null;
+      });
+      return;
+    }
     final record = WorkingDaysService.calculate(
       startDate: _startDate,
       endDate: _endDate,
@@ -70,7 +88,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       excludeWeekends: _excludeWeekends,
       excludeHolidays: _excludeHolidays,
     );
-    setState(() => _result = record);
+    setState(() {
+      _errorMessage = null;
+      _result = record;
+    });
     widget.onResultCalculated(record);
   }
 
@@ -119,13 +140,34 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     label: 'Ending Date',
                     selectedDate: _endDate,
                     icon: Icons.event_outlined,
-                    helperText: 'Tap to choose the last date',
+                    helperText: 'Must be on or after the starting date',
                     onTap: () => _pickDate(isStart: false),
                   ),
                 ],
               ),
             ),
           ),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 12),
+            Card(
+              color: colors.errorContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Icon(Icons.error_outline, color: colors.error),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _errorMessage!,
+                        style: TextStyle(color: colors.onErrorContainer, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           Card(
             child: Column(
