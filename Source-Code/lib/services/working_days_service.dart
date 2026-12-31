@@ -41,6 +41,7 @@ class WorkingDaysService {
     required bool includeStartDate,
     required bool excludeWeekends,
     required bool excludeHolidays,
+    Set<int> customWeekendDays = const {DateTime.saturday, DateTime.sunday},
   }) {
     final start = DateTime(startDate.year, startDate.month, startDate.day);
     final end = DateTime(endDate.year, endDate.month, endDate.day);
@@ -56,7 +57,7 @@ class WorkingDaysService {
 
     while (!current.isAfter(last)) {
       totalDays++;
-      final isWeekend = current.weekday == DateTime.saturday || current.weekday == DateTime.sunday;
+      final isWeekend = customWeekendDays.contains(current.weekday);
       final isHoliday = defaultHolidays.containsKey(_monthDayKey(current));
 
       if (excludeWeekends && isWeekend) {
