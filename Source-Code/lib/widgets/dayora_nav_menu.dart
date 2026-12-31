@@ -40,6 +40,12 @@ const List<DayoraNavItem> dayoraNavItems = [
     description: 'Monthly holiday view',
   ),
   DayoraNavItem(
+    label: 'History',
+    icon: Icons.history_outlined,
+    selectedIcon: Icons.history,
+    description: 'Previous calculations',
+  ),
+  DayoraNavItem(
     label: 'Government Service',
     icon: Icons.account_balance_outlined,
     selectedIcon: Icons.account_balance,

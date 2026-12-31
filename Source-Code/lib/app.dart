@@ -8,6 +8,7 @@ import 'screens/comparison_screen.dart';
 import 'screens/contact_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/government_services_screen.dart';
+import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/dayora_nav_menu.dart';
@@ -27,6 +28,12 @@ class _DayoraAppState extends State<DayoraApp> {
   void _addRecord(CalculationRecord record) {
     setState(() {
       _history.insert(0, record);
+    });
+  }
+
+  void _deleteRecord(int index) {
+    setState(() {
+      _history.removeAt(index);
     });
   }
 
@@ -68,6 +75,11 @@ class _DayoraAppState extends State<DayoraApp> {
                 CalculatorScreen(onResultCalculated: _addRecord),
                 const ComparisonScreen(),
                 const CalendarViewScreen(),
+                HistoryScreen(
+                  records: _history,
+                  onDeleteRecord: _deleteRecord,
+                  onClear: _clearHistory,
+                ),
                 const GovernmentServicesScreen(),
                 const AboutScreen(),
                 const ContactScreen(),
