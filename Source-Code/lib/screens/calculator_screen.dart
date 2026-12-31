@@ -4,6 +4,7 @@ import '../models/calculation_record.dart';
 import '../services/working_days_service.dart';
 import '../utils/date_validator.dart';
 import '../widgets/date_input_field.dart';
+import '../widgets/result_summary_section.dart';
 
 class CalculatorScreen extends StatefulWidget {
   const CalculatorScreen({
@@ -259,123 +260,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           ),
           if (_result != null) ...[
             const SizedBox(height: 24),
-            _ResultCard(record: _result!),
+            ResultSummarySection(record: _result!),
           ],
         ],
       ),
-    );
-  }
-}
-
-class _ResultCard extends StatelessWidget {
-  const _ResultCard({required this.record});
-
-  final CalculationRecord record;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Card(
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'TOTAL WORKING DAYS',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colors.primary,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.8,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '${record.workingDays}',
-                  style: theme.textTheme.displayMedium?.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w800,
-                    height: 1,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text(
-                    record.workingDays == 1 ? 'Working Day' : 'Working Days',
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              '${WorkingDaysService.formatDate(record.startDate)} – ${WorkingDaysService.formatDate(record.endDate)}',
-              style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-            ),
-            const Divider(height: 28),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _BreakdownItem(label: 'Total Days', value: '${record.totalDays}'),
-                _BreakdownItem(label: 'Weekends', value: '${record.weekendDays}'),
-                _BreakdownItem(label: 'Holidays', value: '${record.holidayDays}'),
-                _BreakdownItem(label: 'Excluded', value: '${record.totalExcludedDays}'),
-              ],
-            ),
-            if (record.excludedHolidayDetails.isNotEmpty) ...[
-              const Divider(height: 24),
-              Text(
-                'Excluded Holidays',
-                style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 6),
-              for (final detail in record.excludedHolidayDetails)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
-                  child: Text(
-                    '• $detail',
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BreakdownItem extends StatelessWidget {
-  const _BreakdownItem({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-        ),
-      ],
     );
   }
 }
