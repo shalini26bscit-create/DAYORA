@@ -1,13 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:rainwater_calculator/app.dart';
+import 'package:rainwater_calculator/services/working_days_service.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  testWidgets('DAYORA home screen renders properly', (WidgetTester tester) async {
+    await tester.pumpWidget(const DayoraApp());
+    expect(find.text('DAYORA'), findsOneWidget);
+    expect(find.text('Start Calculation'), findsOneWidget);
+  });
+
+  test('WorkingDaysService excludes weekends properly', () {
+    // 2026-12-07 (Mon) to 2026-12-13 (Sun) => 5 working days, 2 weekend days
+    final result = WorkingDaysService.calculate(
+      startDate: DateTime(2026, 12, 7),
+      endDate: DateTime(2026, 12, 13),
+      includeStartDate: true,
+      excludeWeekends: true,
+      excludeHolidays: false,
+    );
+    expect(result.totalDays, 7);
+    expect(result.weekendDays, 2);
+    expect(result.workingDays, 5);
   });
 }
