@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/government_service.dart';
 import '../models/holiday_entry.dart';
 
 class GovernmentServicesScreen extends StatefulWidget {
@@ -166,6 +167,60 @@ class _GovernmentServicesScreenState extends State<GovernmentServicesScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 24),
+          Text(
+            'Government Service Information',
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Descriptions, eligibility details, and application procedures.',
+            style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+          const SizedBox(height: 12),
+          for (final service in GovernmentServiceDirectory.services) ...[
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ExpansionTile(
+                leading: Icon(Icons.description_outlined, color: colors.primary),
+                title: Text(
+                  service.title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(service.category),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(service.description, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Eligibility',
+                    style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    service.eligibility,
+                    style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Application Procedure',
+                    style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  for (var step = 0; step < service.procedure.length; step++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        '${step + 1}. ${service.procedure[step]}',
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
         ],
       ),
     );
