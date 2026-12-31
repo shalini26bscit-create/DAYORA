@@ -10,6 +10,7 @@ class CalculationRecord {
     required this.weekendDays,
     required this.holidayDays,
     required this.createdAt,
+    this.excludedHolidayDetails = const [],
   });
 
   final DateTime startDate;
@@ -22,4 +23,7 @@ class CalculationRecord {
   final int weekendDays;
   final int holidayDays;
   final DateTime createdAt;
+  final List<String> excludedHolidayDetails;
+
+  int get totalExcludedDays => weekendDays + holidayDays;
 }

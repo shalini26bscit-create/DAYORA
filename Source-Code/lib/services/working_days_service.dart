@@ -54,16 +54,19 @@ class WorkingDaysService {
     var weekendDays = 0;
     var holidayDays = 0;
     var workingDays = 0;
+    final excludedHolidayDetails = <String>[];
 
     while (!current.isAfter(last)) {
       totalDays++;
+      final key = _monthDayKey(current);
       final isWeekend = customWeekendDays.contains(current.weekday);
-      final isHoliday = defaultHolidays.containsKey(_monthDayKey(current));
+      final holidayName = defaultHolidays[key];
 
       if (excludeWeekends && isWeekend) {
         weekendDays++;
-      } else if (excludeHolidays && isHoliday) {
+      } else if (excludeHolidays && holidayName != null) {
         holidayDays++;
+        excludedHolidayDetails.add('${formatDate(current)} – $holidayName');
       } else {
         workingDays++;
       }
@@ -81,6 +84,7 @@ class WorkingDaysService {
       weekendDays: weekendDays,
       holidayDays: holidayDays,
       createdAt: DateTime.now(),
+      excludedHolidayDetails: excludedHolidayDetails,
     );
   }
 }
