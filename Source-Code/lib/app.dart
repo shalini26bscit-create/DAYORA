@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'models/calculation_record.dart';
 import 'screens/about_screen.dart';
 import 'screens/calculator_screen.dart';
+import 'screens/comparison_screen.dart';
 import 'screens/contact_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/government_services_screen.dart';
@@ -64,6 +65,7 @@ class _DayoraAppState extends State<DayoraApp> {
                   totalCalculations: _history.length,
                 ),
                 CalculatorScreen(onResultCalculated: _addRecord),
+                const ComparisonScreen(),
                 const GovernmentServicesScreen(),
                 const AboutScreen(),
                 const ContactScreen(),

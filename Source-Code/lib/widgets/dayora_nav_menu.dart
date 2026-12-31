@@ -28,6 +28,12 @@ const List<DayoraNavItem> dayoraNavItems = [
     description: 'Count working days',
   ),
   DayoraNavItem(
+    label: 'Compare',
+    icon: Icons.compare_arrows_outlined,
+    selectedIcon: Icons.compare_arrows,
+    description: 'Compare date ranges',
+  ),
+  DayoraNavItem(
     label: 'Government Service',
     icon: Icons.account_balance_outlined,
     selectedIcon: Icons.account_balance,
