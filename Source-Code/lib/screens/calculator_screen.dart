@@ -326,8 +326,25 @@ class _ResultCard extends StatelessWidget {
                 _BreakdownItem(label: 'Total Days', value: '${record.totalDays}'),
                 _BreakdownItem(label: 'Weekends', value: '${record.weekendDays}'),
                 _BreakdownItem(label: 'Holidays', value: '${record.holidayDays}'),
+                _BreakdownItem(label: 'Excluded', value: '${record.totalExcludedDays}'),
               ],
             ),
+            if (record.excludedHolidayDetails.isNotEmpty) ...[
+              const Divider(height: 24),
+              Text(
+                'Excluded Holidays',
+                style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              for (final detail in record.excludedHolidayDetails)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Text(
+                    '• $detail',
+                    style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                ),
+            ],
           ],
         ),
       ),
