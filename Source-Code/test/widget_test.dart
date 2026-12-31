@@ -3,9 +3,14 @@ import 'package:rainwater_calculator/app.dart';
 import 'package:rainwater_calculator/services/working_days_service.dart';
 
 void main() {
-  testWidgets('DAYORA home screen renders properly', (WidgetTester tester) async {
+  testWidgets('DAYORA shows login page and enters dashboard as guest', (WidgetTester tester) async {
     await tester.pumpWidget(const DayoraApp());
     expect(find.text('DAYORA'), findsOneWidget);
+    expect(find.text('Sign In'), findsOneWidget);
+
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Start Calculation'), findsOneWidget);
   });
 
