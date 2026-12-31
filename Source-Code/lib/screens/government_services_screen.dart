@@ -16,6 +16,8 @@ class GovernmentServicesScreen extends StatefulWidget {
 
 class _GovernmentServicesScreenState extends State<GovernmentServicesScreen> {
   String _selectedRegion = RegionalHolidays.byRegion.keys.first;
+  String _selectedCategory = 'All';
+  String _selectedType = 'All';
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
   late List<HolidayEntry> _holidays;
@@ -199,7 +201,39 @@ class _GovernmentServicesScreenState extends State<GovernmentServicesScreen> {
             }),
           ),
           const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final category in GovernmentServiceDirectory.categories)
+                ChoiceChip(
+                  label: Text(category),
+                  selected: _selectedCategory == category,
+                  onSelected: (_) => setState(() => _selectedCategory = category),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final type in GovernmentServiceDirectory.applicationTypes)
+                FilterChip(
+                  label: Text(type),
+                  selected: _selectedType == type,
+                  onSelected: (_) => setState(() => _selectedType = type),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
           for (final service in GovernmentServiceDirectory.services.where((service) {
+            if (_selectedCategory != 'All' && service.category != _selectedCategory) {
+              return false;
+            }
+            if (_selectedType != 'All' && service.applicationType != _selectedType) {
+              return false;
+            }
             if (_searchQuery.isEmpty) return true;
             return service.title.toLowerCase().contains(_searchQuery) ||
                 service.category.toLowerCase().contains(_searchQuery) ||
