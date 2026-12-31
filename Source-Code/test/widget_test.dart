@@ -11,7 +11,7 @@ void main() {
     await tester.tap(find.text('Continue as Guest'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Start Calculation'), findsOneWidget);
+    expect(find.text('Start Calculating'), findsOneWidget);
   });
 
   test('WorkingDaysService excludes weekends properly', () {

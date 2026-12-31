@@ -21,44 +21,35 @@ class DashboardScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(14),
+              const _DayoraLogo(size: 52),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'DAYORA',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.6,
+                      ),
+                    ),
+                    Text(
+                      'Government Working Days Service',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
-                child: Icon(Icons.account_balance, color: colors.primary, size: 28),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'DAYORA',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  Text(
-                    'Government Working Days Service',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
           const SizedBox(height: 24),
           Container(
-            padding: const EdgeInsets.all(22),
+            padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [colors.primary, colors.primary.withValues(alpha: 0.82)],
-              ),
+              color: colors.primary,
               borderRadius: BorderRadius.circular(22),
             ),
             child: Column(
@@ -67,49 +58,50 @@ class DashboardScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: Colors.white.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: const Text(
-                    'CITIZEN SERVICE PORTAL',
+                    'OFFICIAL CITIZEN PORTAL',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
+                      letterSpacing: 0.9,
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 const Text(
-                  'Calculate official working days between two dates',
+                  'Working Day Calculator',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 22,
+                    fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    height: 1.25,
+                    height: 1.2,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
-                  'Quickly find business days for leave requests, application deadlines, and government office timelines.',
+                  'DAYORA helps citizens and government employees accurately count official working days between two dates by automatically excluding weekends and public holidays.',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.88),
-                    height: 1.4,
+                    color: Colors.white.withValues(alpha: 0.86),
+                    fontSize: 14.5,
+                    height: 1.5,
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
                 FilledButton.icon(
                   onPressed: onCalculate,
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: colors.primary,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
                   ),
-                  icon: const Icon(Icons.date_range),
+                  icon: const Icon(Icons.calculate_outlined),
                   label: const Text(
-                    'Start Calculation',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    'Start Calculating',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -135,7 +127,7 @@ class DashboardScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 24),
           Text(
             'How it works',
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -143,20 +135,68 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(height: 12),
           const _StepCard(
             number: '1',
-            title: 'Choose Start & End Dates',
-            subtitle: 'Tap either date field to pick dates from the calendar.',
+            title: 'Select Start & End Dates',
+            subtitle: 'Pick your starting and ending dates using the built-in calendar.',
           ),
           const SizedBox(height: 10),
           const _StepCard(
             number: '2',
-            title: 'Select Calculation Rules',
-            subtitle: 'Toggle weekends, public holidays, or whether to include the start date.',
+            title: 'Choose Rules',
+            subtitle: 'Exclude weekends or public holidays, and decide if the start date counts.',
           ),
           const SizedBox(height: 10),
           const _StepCard(
             number: '3',
-            title: 'View Instant Breakdown',
-            subtitle: 'Get exact working days along with total, weekend, and holiday counts.',
+            title: 'Get Instant Results',
+            subtitle: 'See exact working days along with a clear breakdown summary.',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DayoraLogo extends StatelessWidget {
+  const _DayoraLogo({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: colors.primary,
+        borderRadius: BorderRadius.circular(size * 0.28),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Icon(
+            Icons.account_balance,
+            color: colors.onPrimary,
+            size: size * 0.54,
+          ),
+          Positioned(
+            right: size * 0.14,
+            bottom: size * 0.14,
+            child: Container(
+              width: size * 0.28,
+              height: size * 0.28,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: colors.primary, width: 1.5),
+              ),
+              child: Icon(
+                Icons.check,
+                color: colors.primary,
+                size: size * 0.18,
+              ),
+            ),
           ),
         ],
       ),
