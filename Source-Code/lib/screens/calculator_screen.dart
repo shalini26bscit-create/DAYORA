@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/calculation_record.dart';
 import '../services/working_days_service.dart';
+import '../widgets/date_input_field.dart';
 
 class CalculatorScreen extends StatefulWidget {
   const CalculatorScreen({
@@ -30,7 +31,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       initialDate: initial,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      helpText: isStart ? 'Select start date' : 'Select end date',
+      helpText: isStart ? 'Select starting date' : 'Select ending date',
     );
     if (picked == null) return;
     setState(() {
@@ -47,6 +48,17 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       final temp = _startDate;
       _startDate = _endDate;
       _endDate = temp;
+    });
+  }
+
+  void _reset() {
+    setState(() {
+      _startDate = DateTime.now();
+      _endDate = DateTime.now().add(const Duration(days: 14));
+      _includeStartDate = true;
+      _excludeWeekends = true;
+      _excludeHolidays = true;
+      _result = null;
     });
   }
 
@@ -72,24 +84,25 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
         children: [
           Text(
-            'Working Days Calculator',
+            'Working Day Calculator',
             style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
           Text(
-            'Select two dates to calculate official business days.',
+            'Enter a starting date and ending date to calculate total working days.',
             style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  _DateField(
-                    label: 'Start Date',
-                    value: WorkingDaysService.formatDate(_startDate),
+                  DateInputField(
+                    label: 'Starting Date',
+                    selectedDate: _startDate,
                     icon: Icons.calendar_today_outlined,
+                    helperText: 'Tap to choose the first date',
                     onTap: () => _pickDate(isStart: true),
                   ),
                   const SizedBox(height: 8),
@@ -102,10 +115,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  _DateField(
-                    label: 'End Date',
-                    value: WorkingDaysService.formatDate(_endDate),
+                  DateInputField(
+                    label: 'Ending Date',
+                    selectedDate: _endDate,
                     icon: Icons.event_outlined,
+                    helperText: 'Tap to choose the last date',
                     onTap: () => _pickDate(isStart: false),
                   ),
                 ],
@@ -117,8 +131,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             child: Column(
               children: [
                 SwitchListTile(
-                  title: const Text('Include start date'),
-                  subtitle: const Text('Count the start date inside the range'),
+                  title: const Text('Include starting date'),
+                  subtitle: const Text('Count the starting date inside the range'),
                   value: _includeStartDate,
                   onChanged: (value) => setState(() => _includeStartDate = value),
                 ),
@@ -140,77 +154,35 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: _calculate,
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
-            icon: const Icon(Icons.calculate),
-            label: const Text(
-              'Calculate Working Days',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: FilledButton.icon(
+                  onPressed: _calculate,
+                  icon: const Icon(Icons.calculate),
+                  label: const Text(
+                    'Calculate',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: OutlinedButton.icon(
+                  onPressed: _reset,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Reset'),
+                ),
+              ),
+            ],
           ),
           if (_result != null) ...[
             const SizedBox(height: 24),
             _ResultCard(record: _result!),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _DateField extends StatelessWidget {
-  const _DateField({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String label;
-  final String value;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        decoration: BoxDecoration(
-          border: Border.all(color: colors.outlineVariant),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: colors.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: theme.textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    value,
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.edit_calendar_outlined, color: colors.onSurfaceVariant, size: 20),
-          ],
-        ),
       ),
     );
   }
@@ -227,14 +199,14 @@ class _ResultCard extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return Card(
-      color: colors.primaryContainer.withValues(alpha: 0.55),
+      color: colors.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'RESULT SUMMARY',
+              'TOTAL WORKING DAYS',
               style: theme.textTheme.labelMedium?.copyWith(
                 color: colors.primary,
                 fontWeight: FontWeight.w800,
