@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/government_service.dart';
 import '../models/holiday_entry.dart';
+import '../widgets/eligibility_checklist_card.dart';
 
 class GovernmentServicesScreen extends StatefulWidget {
   const GovernmentServicesScreen({super.key});
@@ -221,6 +222,8 @@ class _GovernmentServicesScreenState extends State<GovernmentServicesScreen> {
             ),
             const SizedBox(height: 10),
           ],
+          const SizedBox(height: 14),
+          const EligibilityChecklistCard(),
         ],
       ),
     );
