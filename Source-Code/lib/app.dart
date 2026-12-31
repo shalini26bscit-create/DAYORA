@@ -7,6 +7,7 @@ import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/dayora_nav_menu.dart';
 
 class DayoraApp extends StatefulWidget {
   const DayoraApp({super.key});
@@ -52,6 +53,7 @@ class _DayoraAppState extends State<DayoraApp> {
               onLoginSuccess: (user) => setState(() => _signedInUser = user),
             )
           : _ResponsiveShell(
+              userName: _signedInUser!,
               selectedIndex: _selectedIndex,
               onSelectIndex: (index) => setState(() => _selectedIndex = index),
               onSignOut: _handleSignOut,
@@ -71,12 +73,14 @@ class _DayoraAppState extends State<DayoraApp> {
 
 class _ResponsiveShell extends StatelessWidget {
   const _ResponsiveShell({
+    required this.userName,
     required this.selectedIndex,
     required this.onSelectIndex,
     required this.onSignOut,
     required this.pages,
   });
 
+  final String userName;
   final int selectedIndex;
   final ValueChanged<int> onSelectIndex;
   final VoidCallback onSignOut;
@@ -117,27 +121,13 @@ class _ResponsiveShell extends StatelessWidget {
                       ),
                     ),
                   ),
-                  destinations: const [
-                    NavigationRailDestination(
-                      icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(Icons.home),
-                      label: Text('Home'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.date_range_outlined),
-                      selectedIcon: Icon(Icons.date_range),
-                      label: Text('Calculate'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.history_outlined),
-                      selectedIcon: Icon(Icons.history),
-                      label: Text('History'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.menu_book_outlined),
-                      selectedIcon: Icon(Icons.menu_book),
-                      label: Text('Guide'),
-                    ),
+                  destinations: [
+                    for (final item in dayoraNavItems)
+                      NavigationRailDestination(
+                        icon: Icon(item.icon),
+                        selectedIcon: Icon(item.selectedIcon),
+                        label: Text(item.label),
+                      ),
                   ],
                 ),
                 VerticalDivider(width: 1, color: colors.outlineVariant),
@@ -168,31 +158,23 @@ class _ResponsiveShell extends StatelessWidget {
               ),
             ],
           ),
+          drawer: DayoraDrawer(
+            selectedIndex: selectedIndex,
+            userName: userName,
+            onSelectIndex: onSelectIndex,
+            onSignOut: onSignOut,
+          ),
           body: IndexedStack(index: selectedIndex, children: pages),
           bottomNavigationBar: NavigationBar(
             selectedIndex: selectedIndex,
             onDestinationSelected: onSelectIndex,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.date_range_outlined),
-                selectedIcon: Icon(Icons.date_range),
-                label: 'Calculate',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.history_outlined),
-                selectedIcon: Icon(Icons.history),
-                label: 'History',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined),
-                selectedIcon: Icon(Icons.menu_book),
-                label: 'Guide',
-              ),
+            destinations: [
+              for (final item in dayoraNavItems)
+                NavigationDestination(
+                  icon: Icon(item.icon),
+                  selectedIcon: Icon(item.selectedIcon),
+                  label: item.label,
+                ),
             ],
           ),
         );
